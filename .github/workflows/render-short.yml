@@ -24,7 +24,7 @@ jobs:
           cp kit-upstream/kit/web/lib.js kit-upstream/kit/web/index.html web/
           cp episode/story-short.js web/story.js
           cp episode/timing.js web/
-          FROM=$(( ${{ matrix.i }} * 560 )); TO=$(( FROM + 560 )); if [ $TO -gt 11190 ]; then TO=11190; fi
+          FROM=$(( ${{ matrix.i }} * 867 )); TO=$(( FROM + 867 )); if [ $TO -gt 17322 ]; then TO=17322; fi
           echo "window half-open [$FROM, $TO)"
           CH=chrome WEB="$PWD/web" node kit-upstream/kit/tools/render.mjs frames "$FROM-$((TO - 1))"
           ls frames | wc -l
