@@ -1,0 +1,68 @@
+name: render-short
+on:
+  workflow_dispatch:
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        i: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: ilham-mulia/motion-hororku
+          path: kit-upstream
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm i playwright@1.49.1
+      - run: |
+          mkdir -p web
+          cp kit-upstream/kit/web/lib.js kit-upstream/kit/web/index.html web/
+          cp episode/story-short.js web/story.js
+          cp episode/timing.js web/
+          FROM=$(( ${{ matrix.i }} * 560 )); TO=$(( FROM + 560 )); if [ $TO -gt 11190 ]; then TO=11190; fi
+          echo "window half-open [$FROM, $TO)"
+          CH=chrome WEB="$PWD/web" node kit-upstream/kit/tools/render.mjs frames "$FROM-$((TO - 1))"
+          ls frames | wc -l
+          ls frames | head -3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frames-${{ matrix.i }}
+          path: frames
+          retention-days: 3
+  final:
+    needs: render
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: ilham-mulia/motion-hororku
+          path: kit-upstream
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: frames-*
+          merge-multiple: true
+          path: frames
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          pip install numpy
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          ls frames | wc -l; ls frames | head -3; ls frames | tail -3
+          mkdir -p episode work
+          cp episode/timing.js episode/ 2>/dev/null || true
+          python3 episode/audio.py
+          python3 kit-upstream/kit/tools/mix.py episode/voice.mp3 work/music.wav work/sfx.wav work/mix.wav
+          python3 kit-upstream/kit/tools/finish.py "Warung yang Tidak Pernah Sepi"
+          ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate -show_entries format=duration,size -of default=noprint_wrappers=1 out/*.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: render-short-final
+          path: out
+          retention-days: 3

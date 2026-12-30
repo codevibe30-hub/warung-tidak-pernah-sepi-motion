@@ -1,0 +1,76 @@
+name: render-long
+on:
+  workflow_dispatch:
+jobs:
+  render:
+    runs-on: ubuntu-latest
+    strategy:
+      fail-fast: false
+      max-parallel: 20
+      matrix:
+        i: [0,1,2,3,4,5,6,7,8,9,10,11,12,13,14,15,16,17,18,19]
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: ilham-mulia/motion-hororku
+          path: kit-upstream
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm i playwright@1.49.1
+      - run: |
+          mkdir -p web
+          cp kit-upstream/kit/web/lib.js kit-upstream/kit/web/index.html web/
+          cp episode/story-long.js web/story.js
+          cp episode/timing.js web/
+          FROM=$(( ${{ matrix.i }} * 560 )); TO=$(( FROM + 560 )); if [ $TO -gt 11190 ]; then TO=11190; fi
+          echo "window half-open [$FROM, $TO)"
+          CH=chrome WEB="$PWD/web" node kit-upstream/kit/tools/render.mjs frames "$FROM-$((TO - 1))"
+          ls frames | wc -l
+          ls frames | head -3
+      - uses: actions/upload-artifact@v4
+        with:
+          name: frames-${{ matrix.i }}
+          path: frames
+          retention-days: 3
+  final:
+    needs: render
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: ilham-mulia/motion-hororku
+          path: kit-upstream
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: frames-*
+          merge-multiple: true
+          path: frames
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          pip install numpy
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          ls frames | wc -l; ls frames | head -3; ls frames | tail -3
+          mkdir -p episode work
+          cp episode/timing.js episode/ 2>/dev/null || true
+          python3 episode/audio.py
+          python3 kit-upstream/kit/tools/mix.py episode/voice.mp3 work/music.wav work/sfx.wav work/mix.wav
+          python3 kit-upstream/kit/tools/finish.py "Warung yang Tidak Pernah Sepi" || true
+          DIM=$(ffprobe -v error -select_streams v:0 -show_entries stream=width,height -of csv=p=0 out/*.mp4 | head -1)
+          echo "finish.py dims: $DIM"
+          if [ "$DIM" != "1920,1080" ]; then
+            echo "fallback ffmpeg encode 1920x1080 dari frames+mix"
+            mkdir -p out2
+            ffmpeg -y -v error -framerate 30 -pattern_type glob -i 'frames/*.png' -i work/mix.wav -map 0:v -map 1:a -vf "scale=1920:1080:flags=lanczos" -af loudnorm=I=-14:TP=-1.6:LRA=11 -c:v libx264 -crf 17 -preset medium -pix_fmt yuv420p -c:a aac -b:a 192k -shortest out2/Warung_yang_Tidak_Pernah_Sepi_long.mp4
+            rm -rf out; mv out2 out
+          fi
+          ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate -show_entries format=duration,size -of default=noprint_wrappers=1 out/*.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: render-long-final
+          path: out
+          retention-days: 3
