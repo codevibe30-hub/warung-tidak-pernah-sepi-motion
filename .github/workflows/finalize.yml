@@ -1,0 +1,44 @@
+name: finalize
+on:
+  workflow_dispatch:
+    inputs:
+      run_id:
+        required: true
+      artifact_name:
+        required: true
+jobs:
+  final:
+    runs-on: ubuntu-latest
+    permissions:
+      actions: read
+      contents: read
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: ilham-mulia/motion-hororku
+          path: kit-upstream
+      - uses: actions/download-artifact@v4
+        with:
+          pattern: frames-*
+          merge-multiple: true
+          path: frames
+          run-id: ${{ inputs.run_id }}
+          github-token: ${{ secrets.GITHUB_TOKEN }}
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: |
+          pip install numpy
+          sudo apt-get update -qq && sudo apt-get install -y -qq ffmpeg
+          ls frames | wc -l
+          mkdir -p work
+          python3 episode/audio.py
+          python3 kit-upstream/kit/tools/mix.py episode/voice.mp3 work/music.wav work/sfx.wav work/mix.wav
+          python3 kit-upstream/kit/tools/finish.py "Warung yang Tidak Pernah Sepi"
+          ffprobe -v error -show_entries stream=codec_name,width,height,r_frame_rate -show_entries format=duration,size -of default=noprint_wrappers=1 out/*.mp4
+      - uses: actions/upload-artifact@v4
+        with:
+          name: ${{ inputs.artifact_name }}
+          path: out
+          retention-days: 3
