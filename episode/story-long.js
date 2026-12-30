@@ -71,6 +71,7 @@ function mejaBangku(cx, topY, s, f, opt = {}) {
   }
 }
 function duduk(x, y, h, f, opt = {}) {
+  y = y + h * .42; // pinggul di bangku, kaki turun ke lantai
   const eat = opt.eat ? Math.sin(f * .16 + x) * .35 : 0;
   person({ x, y, h, dir: opt.dir || 1, walk: null, pose: 'sit', lean: opt.lean ?? .16,
     cap: opt.cap || null, sarong: !!opt.sarong,
@@ -216,7 +217,7 @@ function pembeliRamai(f, opt = {}) {
   }
 }
 function perempuanUjung(x, y, h, f, opt = {}) {
-  bayangan(x, y + 6, h * .34, opt.tanpaBayangan ? 0 : .5);
+  bayangan(x, y + h * .42 + 6, h * .34, opt.tanpaBayangan ? 0 : .5);
   duduk(x, y, h, f, { dir: opt.dir || -1, longHair: true, pale: true, eat: false,
     armF: opt.armF ?? .55, armF2: .5, armB: .4, armB2: .55, head: opt.head ?? .22, rim: '#c8d4de' });
 }
