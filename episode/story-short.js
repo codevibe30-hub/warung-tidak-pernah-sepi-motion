@@ -7,7 +7,7 @@ if (LONG) {
   try { W = 1920; H = 1080; PH = 850; } catch (e) {}
 }
 const SW = LONG ? 1920 : 1080, SH = LONG ? 850 : 1300, FH = LONG ? 1080 : 1920;
-const U = SW / 1080, V = SH / 1300;
+const U = LONG ? 0.82 : 1, V = SH / 1300;
 const L = window.LINES;
 const blink = (f, seed = 0) => { const k = (f + seed * 41) % (96 + seed * 17); return k === 0 ? .45 : k < 3 ? .05 : k === 3 ? .5 : 1; };
 const after = (f, fr, d = 12) => ss((f - fr) / d);
@@ -167,11 +167,11 @@ function apiUnggun(x, y, s, f, k = 1) {
 // ---------- set ----------
 function dindingWarung(f, opt = {}) {
   const g = X.createLinearGradient(0, 0, 0, SH);
-  g.addColorStop(0, opt.terang ? '#5a3418' : '#3d2210');
-  g.addColorStop(.65, opt.terang ? '#4a2a12' : '#2e180a');
+  g.addColorStop(0, opt.terang ? '#6f421e' : '#3d2210');
+  g.addColorStop(.65, opt.terang ? '#5c3616' : '#2e180a');
   g.addColorStop(1, '#1c0f06');
   X.fillStyle = g; X.fillRect(-SW * .2, -SH * .2, SW * 1.4, SH * 1.4);
-  planks(-SW * .1, SH * .06, SW * 1.2, SH * .72, opt.terang ? '#54300f' : '#3a200c', Math.max(4, Math.round(6 * U)));
+  planks(-SW * .1, SH * .06, SW * 1.2, SH * .72, opt.terang ? '#65401a' : '#3a200c', Math.max(4, Math.round(6 * U)));
   // tenda garis atas
   for (let i = 0; i < 14; i++) {
     X.fillStyle = i % 2 ? '#7a3a1c' : '#c8b490';
@@ -202,9 +202,9 @@ function dindingWarung(f, opt = {}) {
 }
 function pembeliRamai(f, opt = {}) {
   // barisan bangku penuh pembeli asing makan tanpa bicara
-  const rows = LONG ? 3 : 3;
+  const rows = LONG ? 2 : 3;
   for (let r2 = 0; r2 < rows; r2++) {
-    const yBase = SH * (.62 + r2 * .13), s = (0.62 + r2 * .24) * U, h = SH * (.30 + r2 * .055);
+    const yBase = SH * ((LONG ? .56 : .62) + r2 * .13), s = (0.62 + r2 * .24) * U, h = SH * (.30 + r2 * .055);
     const cols = LONG ? 4 : 2;
     for (let c = 0; c < cols; c++) {
       const cx = SW * ((c + .5) / cols) + (r2 % 2 ? SW * .03 : -SW * .02);
@@ -474,7 +474,7 @@ function interior(f, opt = {}) {
 }
 function mejaUjung(f, opt = {}) {
   // meja bangku paling ujung di foreground + bangku kosong berpiring mengepul
-  const cx = SW * (LONG ? .68 : .58), topY = SH * .74, s = U * (LONG ? 1.05 : 1.12);
+  const cx = SW * (LONG ? .60 : .58), topY = SH * .74, s = U * (LONG ? 1.05 : 1.12);
   bayangan(cx, SH * .97, SW * .34, .55);
   mejaBangku(cx, topY, s, f, { plates2: true });
   perempuanUjung(cx + 205 * s, topY + 132 * s, SH * .40, f,

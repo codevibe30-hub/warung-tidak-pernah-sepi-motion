@@ -1,0 +1,29 @@
+name: probe-short
+on:
+  workflow_dispatch:
+jobs:
+  probe:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/checkout@v4
+        with:
+          repository: ilham-mulia/motion-hororku
+          path: kit-upstream
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "22"
+      - run: npm i playwright@1.49.1
+      - run: |
+          mkdir -p web
+          cp kit-upstream/kit/web/lib.js kit-upstream/kit/web/index.html web/
+          cp episode/story-short.js web/story.js
+          cp episode/timing.js web/
+          CH=chrome WEB="$PWD/web" node kit-upstream/kit/tools/render.mjs frames "300-302"
+          ls -la frames
+          python3 -c "import struct,glob; [print(p, struct.unpack('>II', open(p,'rb').read()[16:24])) for p in sorted(glob.glob('frames/*.png'))]"
+      - uses: actions/upload-artifact@v4
+        with:
+          name: probe-frames
+          path: frames
+          retention-days: 3
