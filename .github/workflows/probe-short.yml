@@ -19,7 +19,7 @@ jobs:
           cp kit-upstream/kit/web/lib.js kit-upstream/kit/web/index.html web/
           cp episode/story-short.js web/story.js
           cp episode/timing.js web/
-          CH=chrome WEB="$PWD/web" node kit-upstream/kit/tools/render.mjs frames "300-302"
+          CH=chrome WEB="$PWD/web" node kit-upstream/kit/tools/render.mjs frames "60-62"
           ls -la frames
           python3 -c "import struct,glob; [print(p, struct.unpack('>II', open(p,'rb').read()[16:24])) for p in sorted(glob.glob('frames/*.png'))]"
       - uses: actions/upload-artifact@v4

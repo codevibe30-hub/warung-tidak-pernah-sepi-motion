@@ -255,25 +255,35 @@ function closeUp(f, t, who, opt = {}) {
   const dir = opt.dir || 1, cx = SW * (dir > 0 ? .42 : .58), cy = SH * .52;
   const s = SH * (opt.s || .62);
   if (who === 'PEREMPUAN') { // wajah pucat + rambut panjang, mata hitam cekung
-    glow(cx + dir * s * .3, cy, s * .8, '200,215,230', .25);
-    X.save(); X.translate(cx, cy); X.rotate(dir * .1);
-    X.fillStyle = '#c9d2d8'; X.beginPath(); X.ellipse(0, 0, s * .30, s * .46, 0, 0, 7); X.fill();
-    X.fillStyle = 'rgba(90,105,120,.55)'; X.beginPath(); X.ellipse(dir * s * .13, 0, s * .17, s * .46, 0, -Math.PI / 2, Math.PI / 2, dir < 0); X.fill();
-    X.fillStyle = '#040507';
-    X.beginPath(); X.ellipse(dir * s * .10, -s * .10, s * .045, s * .085, dir * .15, 0, 7); X.fill();
-    X.beginPath(); X.ellipse(-dir * s * .13, -s * .08, s * .04, s * .075, -dir * .15, 0, 7); X.fill();
-    X.fillStyle = 'rgba(235,242,250,.95)';
-    X.beginPath(); X.arc(dir * s * .115, -s * .07, s * .012, 0, 7); X.fill();
-    X.strokeStyle = 'rgba(4,5,7,.8)'; X.lineCap = 'round'; X.lineWidth = s * .016;
-    X.beginPath(); X.moveTo(dir * s * .10, -s * .01); X.lineTo(dir * s * .08, s * .24); X.stroke();
-    X.beginPath(); X.ellipse(dir * s * .02, s * .30, s * .07, s * .035 + Math.abs(Math.sin(f * .5)) * s * .02, 0, 0, 7); X.stroke();
-    X.restore();
+    const fs2 = s * .82;
+    glow(cx + dir * fs2 * .3, cy, fs2 * .8, '200,215,230', .22);
+    // rambut di belakang wajah
     X.strokeStyle = '#05060a'; X.lineCap = 'round';
-    for (let i = 0; i < 26; i++) {
-      const hx = cx + (i - 13) * s * .045, len = s * (1.05 + (i % 6) * .12);
-      X.lineWidth = s * .02;
-      X.beginPath(); X.moveTo(hx, cy - s * .48);
-      X.quadraticCurveTo(hx + Math.sin(f * .05 + i * 1.7) * s * .05, cy + len * .3, hx - s * .03, cy - s * .48 + len); X.stroke();
+    for (let i = 0; i < 30; i++) {
+      const hx = cx + (i - 15) * fs2 * .052, len = fs2 * (1.15 + (i % 6) * .13);
+      X.lineWidth = fs2 * .026;
+      X.beginPath(); X.moveTo(hx, cy - fs2 * .52);
+      X.quadraticCurveTo(hx + Math.sin(f * .05 + i * 1.7) * fs2 * .06, cy + len * .3, hx - fs2 * .04, cy - fs2 * .52 + len); X.stroke();
+    }
+    X.save(); X.translate(cx, cy); X.rotate(dir * .08);
+    X.fillStyle = '#bcc6cd'; X.beginPath(); X.ellipse(0, 0, fs2 * .27, fs2 * .42, 0, 0, 7); X.fill();
+    X.fillStyle = 'rgba(90,105,120,.5)'; X.beginPath(); X.ellipse(dir * fs2 * .12, 0, fs2 * .15, fs2 * .42, 0, -Math.PI / 2, Math.PI / 2, dir < 0); X.fill();
+    X.fillStyle = '#040507';
+    X.beginPath(); X.ellipse(dir * fs2 * .09, -fs2 * .09, fs2 * .038, fs2 * .072, dir * .15, 0, 7); X.fill();
+    X.beginPath(); X.ellipse(-dir * fs2 * .12, -fs2 * .07, fs2 * .034, fs2 * .064, -dir * .15, 0, 7); X.fill();
+    X.fillStyle = 'rgba(235,242,250,.95)';
+    X.beginPath(); X.arc(dir * fs2 * .105, -fs2 * .06, fs2 * .011, 0, 7); X.fill();
+    X.strokeStyle = 'rgba(4,5,7,.75)'; X.lineCap = 'round'; X.lineWidth = fs2 * .014;
+    X.beginPath(); X.moveTo(dir * fs2 * .09, -fs2 * .005); X.lineTo(dir * fs2 * .07, fs2 * .21); X.stroke();
+    X.beginPath(); X.ellipse(dir * fs2 * .02, fs2 * .27, fs2 * .062, fs2 * .03 + Math.abs(Math.sin(f * .5)) * fs2 * .018, 0, 0, 7); X.stroke();
+    X.restore();
+    // helai depan tipis di sisi wajah saja
+    X.strokeStyle = 'rgba(5,6,10,.9)'; X.lineCap = 'round';
+    for (let i = 0; i < 8; i++) {
+      const side = i < 4 ? -1 : 1, hx = cx + side * fs2 * (.24 + (i % 4) * .045), len = fs2 * (1.0 + (i % 3) * .16);
+      X.lineWidth = fs2 * .016;
+      X.beginPath(); X.moveTo(hx, cy - fs2 * .5);
+      X.quadraticCurveTo(hx + side * fs2 * .05, cy + len * .25, hx - side * fs2 * .02, cy - fs2 * .5 + len); X.stroke();
     }
   } else {
     face({ x: cx, y: cy, s, dir, rot: opt.rot ?? .03, rim: opt.rim || '#c98a4a',
